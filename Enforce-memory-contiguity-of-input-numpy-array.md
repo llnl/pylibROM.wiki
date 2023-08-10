@@ -1,6 +1,7 @@
 Our current convention for `double *` is to handle them in the form of `numpy.array`. One issue with this is that `numpy.array` sometimes does not necessarily have a contiguous memory. libROM's implementation with `double *` is predicated upon the assumption that the array memory is always contiguous, thus requiring an enforcement at pybind interface.
 
 For example, the numpy array `col_vec` in the following examples is contiguous in memory:
+
 **Valid case 1** Column vectors from fortran-contiguous 2d numpy array
 ```
 import numpy as np
@@ -22,6 +23,7 @@ idx = 1 # some random column index between 0 - 2
 col_vec = input_snapshot[:, idx]
 ```
 However, the following examples are not contiguous in memory:
+
 **Invalid case 1** Column vectors from the default 2d numpy array (row-major order)
 ```
 input_snapshot = np.array([[ 0.5377, -1.3077, -1.3499],
