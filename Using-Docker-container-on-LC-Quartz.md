@@ -17,3 +17,8 @@ singularity shell --container --cleanenv -B /host/path/to/pylibROM:/container/pa
 `--container` and `--cleanenv` will set the container not sharing any file or environmental variable. `-B /host/path/to/pylibROM:/container/path/to/pylibROM` allows us to share only one directory in the container with the host directory:
 - Change `/host/path/to/pylibROM` to the pylibROM repo path in your LC machine.
 - Change `/container/path/to/pylibROM` to any directory path that you'd like to locate pylibROM within the container.
+
+Once you are in the container, you can try installing pylibROM:
+```
+pip install /container/path/to/pylibROM --global-option="--librom_dir=/env/dependencies/libROM" --verbose
+```
