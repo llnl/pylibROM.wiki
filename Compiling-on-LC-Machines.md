@@ -2,6 +2,87 @@ The steps below can be used to compile pylibROM on LC machines.
 
 **Note:** These steps assume that libROM has already been compiled on LC following the [steps for compiling libROM on LC machines](https://github.com/LLNL/libROM/wiki/Compiling-on-LC-Machines).
 
+## Dane
+
+### Creating a virtualenv for pylibROM
+
+It is recommended to use a virtualenv to setup pylibROM on LC machines. These steps will create a virtualenv in your home directory with a folder based on system type: `$HOME/local/$SYS_TYPE`.
+
+**Note:** PyMFEM needs an older version of pip and setuptools to install correctly. The virtualenv below will be created with the necessary versions.
+
+```
+module load python/3.9.12
+virtualenv --system-site-packages --pip 22.0.4 --setuptools 58.1.0 --wheel 0.37.0 --download $HOME/local/$SYS_TYPE
+source $HOME/local/$SYS_TYPE/bin/activate
+export PYTHONUSERBASE=$HOME/local/$SYS_TYPE
+```
+
+Ensure that the correct python is being found with `which python` and that the site packages are set to the correct `$HOME/local/$SYS_TYPE` path using `python -m site --user-site`
+
+A newer swig is needed for PyMFEM since the system default version is too old.
+```
+pip install swig==4.1.1
+```
+
+**Note:** After the virtualenv is created, these steps do not need to be repeated. Only activating the virtualenv and setting the site-paths are needed:
+```
+source $HOME/local/$SYS_TYPE/bin/activate
+export PYTHONUSERBASE=$HOME/local/$SYS_TYPE
+```
+
+### pylibROM setup:
+
+Load appropriate compiler modules. **The same compiler that was used to compile libROM should be used here.** The setup below uses `gcc` as an example.
+
+```
+module load python/3.9.12
+module load gcc/12.1.1-magic
+module load mkl/2022.1.0
+```
+
+Activate virtualenv from above and set the correct python site path:
+
+```
+source $HOME/local/$SYS_TYPE/bin/activate
+export PYTHONUSERBASE=$HOME/local/$SYS_TYPE
+```
+
+Install SWIG to your local Python environment. The system provided version of `swig` is too old and will cause a compile error if used.
+```
+pip install swig==4.1.1
+```
+
+
+Download and compile PyMFEM:
+```
+git clone https://github.com/mfem/PyMFEM.git
+cd PyMFEM
+
+python setup.py install -v --with-parallel --with-gslib --CC=gcc --CXX=g++ --MPICC=mpicc --MPICXX=mpic++ --with-lapack
+```
+
+Download and compile pylibROM:
+```
+git clone --recurse-submodules https://github.com/LLNL/pylibROM.git
+cd pylibROM/
+```
+
+**If libROM has already been compiled, specify the path (recommended):**
+```
+pip install -v ./ --global-option="--librom_dir=/path/to/pre-installed-libROM"
+```
+
+**If libROM has not been compiled, pylibROM can compile it:**
+```
+pip install -v ./
+```
+
+**Note: the following environment variable currently needs to be set to avoid runtime errors when running PyMFEM and pylibROM.**
+```
+export LD_PRELOAD=/usr/tce/packages/mvapich2/mvapich2-2.3.7-gcc-12.1.1/lib/libmpi.so:$MKLROOT/lib/intel64/libmkl_core.so:$MKLROOT/lib/intel64/libmkl_sequential.so:$MKLROOT/lib/intel64/libmkl_intel_lp64.so:$MKLROOT/lib/intel64/libmkl_scalapack_lp64.so:$MKLROOT/lib/intel64/libmkl_blacs_intelmpi_lp64.so:$MKLROOT/lib/intel64/libmkl_gf_lp64.so:$MKLROOT/lib/intel64/libmkl_gnu_thread.so
+```
+
+
 ## Quartz
 
 First, load appropriate modules. **The same compiler that was used to compile libROM should be used here.** The module list below uses `gcc` as an example.
