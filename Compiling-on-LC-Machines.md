@@ -21,7 +21,7 @@ Ensure that the correct python is being found with `which python` and that the s
 
 A newer swig is needed for PyMFEM since the system default version is too old.
 ```
-pip install swig==4.1.1
+pip install swig
 ```
 
 **Note:** After the virtualenv is created, these steps do not need to be repeated. Only activating the virtualenv and setting the site-paths are needed:
@@ -38,6 +38,7 @@ Load appropriate compiler modules. **The same compiler that was used to compile 
 module load python/3.9.12
 module load gcc/12.1.1-magic
 module load mkl/2022.1.0
+module load hdf5-parallel/1.14.0
 ```
 
 Activate virtualenv from above and set the correct python site path:
@@ -49,7 +50,7 @@ export PYTHONUSERBASE=$HOME/local/$SYS_TYPE
 
 Install SWIG to your local Python environment. The system provided version of `swig` is too old and will cause a compile error if used.
 ```
-pip install swig==4.1.1
+pip install swig
 ```
 
 
@@ -58,7 +59,7 @@ Download and compile PyMFEM:
 git clone https://github.com/mfem/PyMFEM.git
 cd PyMFEM
 
-python setup.py install -v --with-parallel --with-gslib --CC=gcc --CXX=g++ --MPICC=mpicc --MPICXX=mpic++ --with-lapack
+python setup.py install -v --user --with-parallel --with-gslib --CC=gcc --CXX=g++ --MPICC=mpicc --MPICXX=mpic++ --with-lapack
 ```
 
 Download and compile pylibROM:
